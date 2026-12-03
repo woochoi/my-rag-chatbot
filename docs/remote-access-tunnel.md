@@ -199,11 +199,39 @@ tailscale funnel 8080
 | 인증 | Caddy 키 검사 | Caddy 키 검사 | Tailscale 로그인 (키 없이 가능) |
 | 공개 범위 | 인터넷 전체 | 인터넷 전체 | 초대한 사람만 |
 | 계정 | 필요 없음 | Tailscale 계정 (무료) | Tailscale 계정 (무료) |
+| 내 Mac에서 실행 중이어야 하는 것 | Ollama + Caddy + cloudflared | Ollama + Caddy + Tailscale Funnel | Ollama + Tailscale Serve (`Host` 확인 결과에 따라 Caddy) |
+| 방문자 입력 | 주소 + 키 | 주소 + 키 | 주소 (키는 아무 값) |
+
+세 방식 모두 **배포 주소(GitHub Pages)는 그대로** 쓰고, **Vercel 같은 서버나 DB(PostgreSQL, Neon)는 필요 없어요.** 검색 자료는 `moducon-docs.json` 파일이라, PostgreSQL은 조문을 새로 내보낼 때(`scripts/export-chunks.ts`)만 써요.
 
 어느 방식이든 `OLLAMA_ORIGINS`(`https://woochoi.github.io`)는 계속 필요하고, 주소는 https여야 해요(GitHub Pages가 https라서 http 주소로 보내는 요청은 브라우저가 막아요). Mac도 시연하는 동안 켜 둬야 해요.
 
 - 방문자가 아무것도 설치하지 않게 하려면 **Funnel + Caddy**를 써요. 주소가 고정돼요.
 - 아는 몇 사람만 쓰고 그 사람들이 Tailscale 앱을 설치할 수 있다면 **Serve**를 써요. 키 관리가 필요 없고 가장 안전해요.
+
+## 참고: Vercel로 옮기면
+
+GitHub Pages는 정적 파일만 올려서 키를 숨길 곳이 없어요. 그래서 방법 B에서는 방문자가 키를 직접 입력해요. 채팅 사이트를 Vercel로 옮기면 이 부분이 달라져요.
+
+```
+방문자 브라우저 → Vercel(화면 + 서버 함수 /api/...) → Tailscale Funnel → 내 Mac의 Caddy(토큰 검사) → Ollama
+```
+
+| | GitHub Pages + 방법 B | Vercel |
+|---|---|---|
+| Ollama를 부르는 쪽 | 방문자 브라우저 | Vercel 서버 함수 |
+| 방문자 입력 | 주소 + 키 | 없음. 사이트만 열면 돼요 |
+| 키 | 방문자에게 따로 전달 | Vercel 환경 변수에만 둬요 |
+| `OLLAMA_ORIGINS` | 필요해요 | 필요 없어요(서버끼리 호출) |
+| Tailscale | Funnel 또는 Serve | Funnel만 가능해요. 서버 함수는 tailnet에 들어가기 어려워요 |
+| 앱 코드 | 그대로 | 모델 호출을 서버 함수로 옮기고, 설정 패널의 주소·키 칸을 빼야 해요 |
+
+주의할 점:
+
+- 방문자에게 키가 없으니 **사이트에 들어온 누구나 내 Mac을 써요.** Vercel 쪽에 요청 수 제한(IP당 분당 몇 번 등)이나 간단한 로그인을 둬야 해요.
+- Vercel 플랜마다 서버 함수의 최대 실행 시간이 달라요. 긴 답변 스트리밍이 끊기지 않는지 확인해야 해요.
+- 답변을 만드는 데 Neon DB는 필요 없어요. 대화 기록이나 판정 결과를 저장하고 싶을 때만 쓰고, 그때도 운영 DB가 아니라 Neon 브랜치나 별도 데이터베이스, 권한이 제한된 사용자를 따로 둬요. `DATABASE_URL`은 Vercel 환경 변수에만 둬요.
+- 배포 방식이 GitHub Pages에서 바뀌므로 CLAUDE.md와 PRD를 먼저 고쳐야 해요.
 
 ## 한계와 주의할 점
 
