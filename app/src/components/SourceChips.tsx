@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { visibleChips } from "../lib/turn.ts";
 import type { SearchHit } from "../lib/types.ts";
 
 type Props = { hits: SearchHit[]; citedIds: Set<string> };
@@ -7,15 +8,15 @@ type Props = { hits: SearchHit[]; citedIds: Set<string> };
 export function SourceChips({ hits, citedIds }: Props) {
   const [showAll, setShowAll] = useState(false);
   const cited = hits.filter((h) => citedIds.has(h.chunk.id));
-  const rest = hits.filter((h) => !citedIds.has(h.chunk.id));
-  const shown = showAll || cited.length === 0 ? [...cited, ...rest] : cited;
+  const { shown, hiddenCount } = visibleChips(hits, citedIds, showAll);
   return (
     <div className="sources">
       <h3>
         출처 {cited.length > 0 ? `· 인용 ${cited.length}개` : ""} · 검색 {hits.length}개{" "}
-        {cited.length > 0 && rest.length > 0 && (
+        {cited.length === 0 && "· 인용 없음 "}
+        {(hiddenCount > 0 || showAll) && (
           <button className="toggle" onClick={() => setShowAll(!showAll)}>
-            {showAll ? "인용만 보기" : "검색 결과 모두 보기"}
+            {showAll ? (cited.length ? "인용만 보기" : "검색 결과 접기") : "검색 결과 모두 보기"}
           </button>
         )}
       </h3>

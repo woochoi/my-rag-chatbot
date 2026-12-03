@@ -5,6 +5,7 @@ import { judgeAnswer } from "../lib/judge.ts";
 import { buildMessages } from "../lib/prompt.ts";
 import { DEFAULT_SEARCH, hybridSearch } from "../lib/search.ts";
 import { streamChat } from "../lib/stream.ts";
+import { canAsk } from "../lib/turn.ts";
 import type { ApiConfig, DocStore, SearchHit, SearchResult } from "../lib/types.ts";
 import { JudgeBadge, type JudgeState } from "./JudgeBadge.tsx";
 import { SourceChips } from "./SourceChips.tsx";
@@ -70,7 +71,7 @@ export function ChatView({ cfg, store, ready }: Props) {
 
   async function ask(q: string) {
     const text = q.trim();
-    if (!text || !store || busy) return;
+    if (!store || !canAsk({ text, hasStore: true, ready, busy })) return;
     const id = nextId.current++;
     const ctrl = new AbortController();
     abortRef.current = ctrl;
@@ -128,7 +129,7 @@ export function ChatView({ cfg, store, ready }: Props) {
             중지
           </button>
         ) : (
-          <button type="submit" className="btn primary" disabled={!ready || !store || !question.trim()}>
+          <button type="submit" className="btn primary" disabled={!canAsk({ text: question, hasStore: !!store, ready, busy })}>
             질문
           </button>
         )}
@@ -152,7 +153,7 @@ function TurnView({ turn: t, now, onRetryJudge }: { turn: Turn; now: number; onR
   const cited = extractCitedIds(t.answer);
   const retrieved = new Set(t.result?.hits.map((h) => h.chunk.id) ?? []);
   const unknownIds = cited.filter((id) => !retrieved.has(id));
-  const unsupportedArticles = t.phase === "done" ? findUnsupportedArticles(t.answer, t.result?.hits.map((h) => h.chunk.text) ?? []) : [];
+  const unsupportedArticles = t.phase === "done" ? findUnsupportedArticles(t.answer, t.result?.hits.map((h) => h.chunk) ?? []) : [];
   const silent = t.phase === "generating" && now - t.lastActivity > SILENCE_MS;
   const idx = ORDER.indexOf(t.phase);
   return (

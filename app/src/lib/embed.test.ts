@@ -75,3 +75,10 @@ describe("embedTexts", () => {
     await expect(embedTexts(cfg, ["a"])).rejects.toThrow("모델명");
   });
 });
+
+describe("리뷰 #1: 임베딩 네트워크 오류", () => {
+  test("fetch TypeError(Ollama 꺼짐·CORS 차단)면 OLLAMA_ORIGINS 안내로 throw", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    await expect(embedTexts(cfg, ["q"])).rejects.toThrow(/OLLAMA_ORIGINS/);
+  });
+});

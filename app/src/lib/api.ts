@@ -1,6 +1,6 @@
 import type { ApiConfig } from "./types.ts";
 
-export type ConnectionError = "network" | "auth" | "notfound" | "server";
+export type ConnectionError = "network" | "auth" | "notfound" | "server" | "badresponse";
 export type ConnectionResult = { ok: boolean; models: string[]; missing: string[]; error?: ConnectionError };
 
 export const trimBase = (baseUrl: string) => baseUrl.replace(/\/+$/, "");
@@ -35,9 +35,23 @@ export async function checkConnection(cfg: ApiConfig): Promise<ConnectionResult>
     const error: ConnectionError = res.status === 401 || res.status === 403 ? "auth" : res.status === 404 ? "notfound" : "server";
     return { ok: false, models: [], missing: [], error };
   }
-  const body = (await res.json()) as { data?: { id: string }[] };
-  const models = (body.data ?? []).map((m) => m.id);
+  // 주소를 잘못 넣으면(예: Vite 개발 서버, 터널 안내 페이지) 200이어도 HTML이 온다. 확인 중에서 멈추지 않게 한다.
+  let body: { data?: unknown };
+  try {
+    body = (await res.json()) as { data?: unknown };
+  } catch {
+    return { ok: false, models: [], missing: [], error: "badresponse" };
+  }
+  if (!Array.isArray(body?.data)) return { ok: false, models: [], missing: [], error: "badresponse" };
+  const models = (body.data as { id: string }[]).map((m) => m.id);
   const have = new Set(models.map(stripLatest));
   const missing = [cfg.chatModel, cfg.embedModel].filter((m) => !have.has(stripLatest(m)));
   return { ok: missing.length === 0, models, missing };
+}
+
+/** 배너 문구. badresponse는 HTTP 상태가 아니라 응답 형식 문제다. */
+export function connectionErrorMessage(kind: ConnectionError): string {
+  if (kind === "badresponse") return "응답이 Ollama API 형식이 아니에요. 주소가 Ollama의 /v1 경로(예: http://localhost:11434/v1)인지 확인하세요.";
+  const status: Record<Exclude<ConnectionError, "badresponse">, number> = { network: 0, auth: 401, notfound: 404, server: 500 };
+  return httpErrorMessage(status[kind]);
 }

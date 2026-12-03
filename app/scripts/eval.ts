@@ -2,7 +2,7 @@
 // eval/questions.json의 Q1~Q9를 같은 순서로, 앱과 같은 코드(임베딩 → 하이브리드 검색 → 프롬프트 → 스트리밍 → 판정)로 보낸다.
 // 결과: eval/results-<label>.json, 판정 입력: eval/inputs/<label>-<Q>.json (rejudge.ts에 넘길 수 있음)
 // 환경 변수: OLLAMA_BASE_URL(기본 http://localhost:11434/v1), API_KEY(기본 ollama), CHAT_MODEL(기본 gpt-oss:20b), EMBED_MODEL(기본 embeddinggemma)
-// 주소·키·모델은 결과 파일에 저장하지 않는다.
+// 주소·키는 결과 파일에 저장하지 않는다(모델 이름만 기록).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extractCitedIds, findUnsupportedArticles } from "../src/lib/citations.ts";
 import { embedTexts, formatQuery } from "../src/lib/embed.ts";
@@ -48,7 +48,7 @@ for (const q of questions) {
   const cited = extractCitedIds(answer);
   const codeCheck = {
     unknownIds: cited.filter((id) => !retrieved.has(id)),
-    unsupportedArticles: findUnsupportedArticles(answer, result.hits.map((h) => h.chunk.text)),
+    unsupportedArticles: findUnsupportedArticles(answer, result.hits.map((h) => h.chunk)),
   };
   let judge = null;
   let judgeError = null;

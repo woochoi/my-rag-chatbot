@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { authHeaders, checkConnection, httpErrorMessage } from "./api.ts";
+import { authHeaders, checkConnection, connectionErrorMessage, httpErrorMessage } from "./api.ts";
 import type { ApiConfig } from "./types.ts";
 
 const cfg: ApiConfig = {
@@ -85,5 +85,22 @@ describe("authHeaders", () => {
       Authorization: "Bearer ollama",
       "ngrok-skip-browser-warning": "1",
     });
+  });
+});
+
+describe("리뷰 #6: /models가 JSON이 아닌 200을 돌려줄 때", () => {
+  test("HTML(예: 주소를 Vite 개발 서버로 잘못 넣음)이면 badresponse, 멈추지 않음", async () => {
+    mockFetch(() => Promise.resolve(new Response("<!doctype html><html></html>", { status: 200, headers: { "Content-Type": "text/html" } })));
+    const r = await checkConnection(cfg);
+    expect(r).toMatchObject({ ok: false, error: "badresponse" });
+  });
+  test("JSON이지만 data 배열이 없으면 badresponse", async () => {
+    mockFetch(() => json({ hello: "world" }));
+    expect((await checkConnection(cfg)).error).toBe("badresponse");
+  });
+  test("connectionErrorMessage: 종류별 안내, badresponse는 /v1 주소 확인", () => {
+    expect(connectionErrorMessage("network")).toContain("OLLAMA_ORIGINS");
+    expect(connectionErrorMessage("notfound")).toContain("404");
+    expect(connectionErrorMessage("badresponse")).toContain("/v1");
   });
 });

@@ -17,11 +17,17 @@ export function l2normalize(v: number[]): number[] {
 
 /** Ollama OpenAI 호환 `/embeddings`로 임베딩하고, 768차원·유한값을 확인한 뒤 L2 정규화한다. */
 export async function embedTexts(cfg: ApiConfig, inputs: string[]): Promise<number[][]> {
-  const res = await fetch(`${trimBase(cfg.baseUrl)}/embeddings`, {
-    method: "POST",
-    headers: { ...authHeaders(cfg), "Content-Type": "application/json" },
-    body: JSON.stringify({ model: cfg.embedModel, input: inputs }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${trimBase(cfg.baseUrl)}/embeddings`, {
+      method: "POST",
+      headers: { ...authHeaders(cfg), "Content-Type": "application/json" },
+      body: JSON.stringify({ model: cfg.embedModel, input: inputs }),
+    });
+  } catch {
+    // 브라우저는 서버 꺼짐과 CORS 차단을 모두 TypeError로만 알려 준다.
+    throw new Error(`임베딩 요청 실패: ${httpErrorMessage(0)}`);
+  }
   if (!res.ok) throw new Error(`임베딩 요청 실패: ${httpErrorMessage(res.status)}`);
   const body = (await res.json()) as { data?: { index: number; embedding: unknown[] }[] };
   const data = [...(body.data ?? [])].sort((a, b) => a.index - b.index);

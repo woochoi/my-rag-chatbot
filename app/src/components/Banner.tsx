@@ -1,4 +1,4 @@
-import { httpErrorMessage, type ConnectionResult } from "../lib/api.ts";
+import { connectionErrorMessage, type ConnectionResult } from "../lib/api.ts";
 
 type Props = {
   conn: ConnectionResult | null;
@@ -6,8 +6,6 @@ type Props = {
   storeError: string | null;
   onRetry: () => void;
 };
-
-const STATUS: Record<NonNullable<ConnectionResult["error"]>, number> = { network: 0, auth: 401, notfound: 404, server: 500 };
 
 /** 연결 실패(네트워크·401·404·5xx), 모델 없음, 벡터 파일 문제를 각각 다른 문구로 보여 준다. */
 export function Banner({ conn, checking, storeError, onRetry }: Props) {
@@ -23,7 +21,7 @@ export function Banner({ conn, checking, storeError, onRetry }: Props) {
     return (
       <div className="banner error" role="alert">
         <p>
-          <strong>API 서버에 연결하지 못했어요.</strong> {httpErrorMessage(STATUS[conn.error])}
+          <strong>API 서버에 연결하지 못했어요.</strong> {connectionErrorMessage(conn.error)}
         </p>
         <button className="btn" onClick={onRetry}>재시도</button>
       </div>
