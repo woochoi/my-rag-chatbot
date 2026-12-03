@@ -127,6 +127,8 @@ API 키·`DATABASE_URL` 같은 비밀 값은 번들·저장소에 들어가지 �
 - "API 서버에 연결하지 못했어요": Ollama가 실행 중인지, `OLLAMA_ORIGINS`에 `https://woochoi.github.io`가 들어 있는지 확인해요.
 - 404: 주소의 `/v1` 경로와 모델 이름을 확인해요. 모델이 없으면 배너에 `ollama pull` 안내가 나와요.
 
+설치 없이 다른 사람에게 보여 주려면(내 Mac의 Ollama를 터널과 키 인증으로 잠시 여는 방식) [docs/remote-access-tunnel.md](docs/remote-access-tunnel.md)를 보세요.
+
 ## 실행 (개발)
 
 ```bash
