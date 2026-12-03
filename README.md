@@ -7,7 +7,26 @@
 - 모델: Ollama `embeddinggemma`(임베딩, 768차원) + `gpt-oss:20b`(답변·판정). 모두 로컬에서 돌아요.
 - 요구 사항과 범위는 [PRD.md](PRD.md), 구성 결정은 [CLAUDE.md](CLAUDE.md)에 있어요.
 
-## 실행
+## 배포한 앱 쓰기
+
+배포 주소: **https://woochoi.github.io/my-rag-chatbot/**
+
+> 이 앱은 **방문자 PC의 로컬 Ollama**를 사용합니다. 페이지는 GitHub Pages에서 받지만, 질문 임베딩·답변·판정 요청은 브라우저가 내 PC의 Ollama(`localhost:11434`)로 직접 보내요. 질문과 답변은 외부 서버로 나가지 않아요. Ollama가 없거나 꺼져 있으면 연결 실패 배너와 재시도 버튼이 보여요.
+
+1. Ollama를 설치하고 모델 두 개를 받아요: `ollama pull embeddinggemma`, `ollama pull gpt-oss:20b`(약 13GB, 메모리 16GB 이상 권장). Ollama 설정에서 Context length는 16k 이상으로 둬요.
+2. Ollama가 배포 주소를 허용하게 해요(아래 `OLLAMA_ORIGINS`). 설정한 뒤 Ollama 앱을 종료했다가 다시 열어요.
+3. 배포 주소를 열고 **API 서버 설정**을 확인해요.
+   - 주소: `http://localhost:11434/v1` (`/v1`까지)
+   - 키: 아무 값(`ollama`). Ollama는 키를 검사하지 않아요. 키는 브라우저에 저장하지 않아요.
+   - 답변·판정 모델: `gpt-oss:20b`, 임베딩 모델: `embeddinggemma`
+4. 상단에 "연결됨 · gpt-oss:20b · embeddinggemma · 조문 청크 105개"가 보이면 질문해요. 첫 답변은 모델을 메모리에 올리느라 20~30초 걸릴 수 있어요.
+
+연결이 안 될 때:
+
+- "API 서버에 연결하지 못했어요": Ollama가 실행 중인지, `OLLAMA_ORIGINS`에 `https://woochoi.github.io`가 들어 있는지 확인해요.
+- 404: 주소의 `/v1` 경로와 모델 이름을 확인해요. 모델이 없으면 배너에 `ollama pull` 안내가 나와요.
+
+## 실행 (개발)
 
 ```bash
 ollama pull embeddinggemma
@@ -17,13 +36,15 @@ cd app && npm install && npm run dev
 
 브라우저에서 `http://localhost:5173`을 열어요. 설정의 기본값은 주소 `http://localhost:11434/v1`, 키 `ollama`(아무 값)예요. 키는 브라우저에 저장하지 않아요.
 
-배포 주소(GitHub Pages)에서 쓰려면 Mac의 Ollama가 그 출처를 허용해야 해요.
+### OLLAMA_ORIGINS
+
+배포 주소(GitHub Pages)에서 쓰려면 Mac의 Ollama가 그 출처를 허용해야 해요. `localhost` 출처는 기본으로 허용돼요.
 
 ```bash
-launchctl setenv OLLAMA_ORIGINS "https://<계정>.github.io"
+launchctl setenv OLLAMA_ORIGINS "https://woochoi.github.io"
 ```
 
-설정 후 Ollama 앱을 다시 시작하세요. `localhost` 출처는 기본으로 허용돼요.
+설정 후 Ollama 앱을 종료했다가 다시 열어요. 이 설정은 재부팅하면 사라져요. 계속 쓰려면 로그인할 때마다 다시 실행해요.
 
 ## 스크립트 (`app/`에서 실행)
 
@@ -129,6 +150,10 @@ PDF의 0.55는 내 자료에서 너무 높았어요. 자료 안 질문인데도 
 - **자동 판정이 놓치는 것:** 판정 점수는 v1과 v2에서 거의 같았어요(95/95/95/…). 법·시행령 구분, 결론 위치 같은 명확성은 판정이 보지 않아요. 루브릭은 사람이 따로 매겨야 해요.
 - **판정의 흔들림:** Q6은 v2에서 "찾을 수 없다"고 했는데도 `refusal=false`로 판정됐어요(현행법 안내가 앞에 있어서로 보여요). Q4 v2 판정 평어는 "접속기록 보관 기간이 명시된 조항이 존재한다"고 했지만, 근거 청크에는 보관 **의무**만 있고 기간은 없어요. 판정 평어도 원문과 대조해야 해요.
 - **재판정:** `rejudge.ts`로 저장한 입력(Q4, Q6)을 다시 판정하니 `temperature:0`이라 같은 결과가 나왔어요. 판정 프롬프트만 바꿔 비교할 때는 `--prompt=파일`을 쓰세요.
+
+### 배포 전 점수
+
+배포 전 기준은 위 v2 결과예요: 루브릭 24/27, 자료 밖 Q7~Q9 모두 `refusal=true`, 코드 검사 9/9 통과. 배포한 버전에서도 Q1~Q9를 같은 순서로 보내 이 값과 비교해요.
 
 ### 동료 피드백
 
