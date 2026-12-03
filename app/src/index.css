@@ -110,3 +110,17 @@ details.settings summary { cursor: pointer; font-weight: 600; }
 .chip a { font-weight: 600; }
 .chip.uncited { opacity: 0.75; }
 .toggle { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 0.8rem; }
+
+/* 판정 배지 */
+.judge { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 0.85rem; }
+.judge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 0.8rem; border: 1px solid transparent; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.badge.bad { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+.badge.muted { background: var(--bg); color: var(--muted); border-color: var(--border); }
+.judge-comment { color: var(--muted); }
+.judge-detail { margin-top: 8px; }
+.judge-detail summary { cursor: pointer; color: var(--muted); }
+.judge-detail ul { margin: 6px 0; padding-left: 18px; }
+.judge-actions { display: flex; gap: 8px; }

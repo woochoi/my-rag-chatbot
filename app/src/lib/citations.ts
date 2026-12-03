@@ -18,3 +18,16 @@ export function splitAnswer(answer: string): AnswerPart[] {
   if (last < answer.length) parts.push({ type: "text", text: answer.slice(last) });
   return parts;
 }
+
+// "제21조", "제24조의2", "제 21 조". "제3자", "제1항"은 '조'가 아니므로 걸리지 않는다.
+const ARTICLE_RE = /제\s*(\d+)\s*조(?:\s*의\s*(\d+))?/g;
+const articleRefs = (s: string) => [...s.matchAll(ARTICLE_RE)].map((m) => `제${m[1]}조${m[2] ? `의${m[2]}` : ""}`);
+
+/**
+ * 답변에 나온 조문 번호 중 근거 청크 본문 어디에도 없는 것을 처음 나온 순서대로 돌려준다.
+ * 번호만 비교한다(법·시행령 구분은 하지 않음). LLM 판정과 별도인 코드 검사다.
+ */
+export function findUnsupportedArticles(answer: string, chunkTexts: string[]): string[] {
+  const known = new Set(chunkTexts.flatMap(articleRefs));
+  return [...new Set(articleRefs(answer))].filter((a) => !known.has(a));
+}
