@@ -15,7 +15,7 @@
 - PDF와 다른 점은 하나예요. 임베딩을 브라우저 ONNX가 아니라 **Ollama `embeddinggemma`(768차원)**로 하며, 문서와 질문 모두 같은 엔드포인트·모델·접두어를 써요.
 - 답변과 판정은 **Ollama `gpt-oss:20b`**만 써요. Qwen 계열 모델은 이 프로젝트에서 쓰지 않아요.
 - API 기본 주소는 `http://localhost:11434/v1`이고, 키는 아무 값(`ollama`)이나 넣어요. 주소와 모델명만 `localStorage`에 저장해요. **키는 코드·번들·README에 절대 넣지 않아요.**
-- 청크 필드는 `id`, `text`(최소 120자), `url`, `section`, `vector`(768개, L2 길이 1)예요. ID 형식은 `MC-001`이고, 한 번 붙인 ID는 바꾸지 않아요. 청크는 11~15개예요.
+- 청크 필드는 `id`, `text`(최소 120자), `url`, `section`, `vector`(768개, L2 길이 1)예요. ID 형식은 `MC-001`이고, 한 번 붙인 ID는 바꾸지 않아요. 청크 수는 `PRD.md` 5장을 따라요. 핵심 조문 15개를 항 단위로 나누기 때문에 15개를 넘어요.
 - 파일 위치는 PDF를 따라요. 청크는 `app/public/chunks.json`, 벡터를 붙인 결과는 `app/public/moducon-docs.json`이에요.
 - 검색은 벡터 상위 10개에, 겹치지 않는 양수 점수 BM25 후보를 최대 5개 더해요. BM25는 청크 본문만 검색해요. 벡터 1위 코사인이 0.55보다 낮으면 "근거 약함"이에요. 0.55는 초기값이고, Task 8에서 다시 측정해요.
 - 프롬프트의 청크 형식은 `[ID | section] 본문`이에요. 인용은 `[ID]`로 하고, `url`은 프롬프트에 넣지 않아요. 시각은 한국 시간(KST)으로 해석해요.
@@ -115,7 +115,7 @@ test("ngrok 주소일 때만 ngrok-skip-browser-warning 추가", ...);
 ### Task 2: PRD와 청크 수집
 
 **Files:**
-- Create: `PRD.md`, `app/src/config/domain.ts`, `app/public/chunks.json`, `app/src/lib/chunks.ts`
+- Create: `PRD.md`, `app/src/config/domain.ts`, `app/public/chunks.json`, `app/src/lib/chunks.ts`, `app/scripts/export-chunks.ts`
 - Test: `app/src/lib/chunks.test.ts`
 
 **Interfaces:**
@@ -127,13 +127,16 @@ test("ngrok 주소일 때만 ngrok-skip-browser-warning 추가", ...);
 ```ts
 test("text가 120자 미만이면 오류", () => { expect(validateChunks([{...ok, text: "짧음"}]).errors[0]).toContain("MC-001"); });
 test("id 중복이면 오류", ...); test("url이 https://가 아니면 오류", ...);
-test("11~15개 범위 밖이면 경고 오류", () => { expect(validateChunks(tenChunks).errors).toContain("청크는 11~15개여야 합니다 (현재 10개)"); });
+test("text가 '개인정보 보호법 제N조(' 또는 '개인정보 보호법 시행령 제N조(' 머리말로 시작하지 않으면 오류", ...);
+test("url이 https://ismsp-study-class.vercel.app/articles/{law|decree}/ 로 시작하지 않으면 오류", ...);
+test("section이 '법 ' 또는 '시행령 '으로 시작하지 않으면 오류", ...);
+test("머리말의 법령 구분, section의 구분, url의 law|decree가 서로 맞지 않으면 오류", ...);
 test("실제 chunks.json이 오류 없이 통과", async () => { expect(validateChunks(JSON.parse(await readFile("public/chunks.json","utf8"))).errors).toEqual([]); });
 ```
 
 - [ ] **Step 3:** `npm test`를 실행해서 실패하는지 확인해요.
-- [ ] **Step 4:** `validateChunks`를 구현해요. 필드 존재 여부, `/^MC-\d{3}$/` 형식, 120자 이상, `https://` URL, 중복 ID, 개수(11~15)를 검사해요.
-- [ ] **Step 5:** **[사용자와 Claude]** 청크 11~15개를 써요. Claude가 PDF 실습 2 프롬프트로 초안을 만들고, **사용자가 각 URL을 열어 원문과 대조**해요. 이어서 PRD 내용으로 `domain.ts`를 채워요.
+- [ ] **Step 4:** `validateChunks`를 구현해요. 필드 존재 여부, `/^MC-\d{3}$/` 형식, 120자 이상, 조문 머리말, 조문 페이지 URL, 중복 ID를 검사해요. 개수는 검사하지 않아요.
+- [ ] **Step 5:** `app/scripts/export-chunks.ts`를 만들어요. study-class DB를 읽기 전용(`default_transaction_read_only=on`)으로 조회해서 `PRD.md` 4장의 법 조문 15개와 시행령 조문 19개를 5장 규칙(항 단위, 짧은 항 합치기, 법령별 머리말, 법 먼저 번호 붙이기)대로 나눈 뒤 `public/chunks.json`에 써요. 접속 정보는 `DATABASE_URL` 환경 변수로만 받아요. 이어서 **사용자가 청크 몇 개를 골라 조문 페이지와 대조**하고, PRD 내용으로 `domain.ts`를 채워요.
 - [ ] **Step 6:** `npm test`가 통과하는지 확인해요.
 - [ ] **Step 7:** 커밋해요. `git commit -m "docs: PRD and source chunks"`
 
@@ -209,6 +212,7 @@ test("store.meta.embedModel이 다르거나 dim≠768이면 assertStoreCompatibl
 ```ts
 test("청크는 '[MC-001 | 모두콘 소개] 본문' 형식, url은 포함하지 않음", () => { expect(user).toContain("[MC-001 | 모두콘 소개] "); expect(user).not.toContain(chunk.url); });
 test("system에 [ID] 인용 규칙과 '자료에 없으면 찾지 못했다고 답' 규칙", ...);
+test("system에 '법 제N조'와 '시행령 제N조'를 구분해 표기하라는 규칙", ...);
 test("KST 시각이 '2026-12-03 10:12 (KST)' 형식으로 들어감", () => { /* now = 2026-12-03T01:12:00Z */ });
 test("weak:true일 때만 근거 약함 안내 줄 포함", ...);
 test("parseSSE: 두 조각으로 나뉜 data 줄을 rest로 이어 붙임", ...);
