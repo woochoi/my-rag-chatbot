@@ -1,7 +1,7 @@
 import { DOC_PREFIX, EMBED_DIM, QUERY_PREFIX } from "./embed.ts";
 import type { DocChunk, DocStore, SearchHit, SearchResult } from "./types.ts";
 
-export const DEFAULT_SEARCH = { vectorK: 10, bm25K: 5, weakThreshold: 0.55 };
+export const DEFAULT_SEARCH = { vectorK: 10, bm25K: 5, weakThreshold: 0.3 };
 const K1 = 1.2;
 const B = 0.75;
 
