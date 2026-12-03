@@ -4,6 +4,8 @@
 
 지금 구조(방법 A)에서는 방문자마다 자기 컴퓨터에 Ollama와 모델이 있어야 해요. 방법 B는 **내 Mac의 Ollama를 인터넷에 열어서**, 방문자가 설치 없이 주소와 키만 입력해서 쓰게 하는 방식이에요. 몇 명이 짧게 쓰는 시연·발표에 맞아요.
 
+> 추천 구성: 방문자가 키만 입력하고 내 설정도 한 번으로 끝나는 **Tailscale Funnel + Caddy** 구성은 [recommended-funnel-setup.md](recommended-funnel-setup.md)에 따로 정리했어요.
+
 ## 세 가지 방법 비교
 
 | 방법 | 방문자가 할 일 | 내가 할 일 | 맞는 경우 |
