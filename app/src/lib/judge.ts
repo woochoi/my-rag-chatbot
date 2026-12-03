@@ -2,7 +2,7 @@ import { authHeaders, httpErrorMessage, trimBase } from "./api.ts";
 import type { ApiConfig, ChatMessage, Judge, SearchHit } from "./types.ts";
 
 /** PDF 7장 판정 프롬프트. */
-const JUDGE_PROMPT = `당신은 RAG 챗봇 답변의 평가자입니다. 아래 [질문], [근거자료], [답변]을 읽고 다음 기준으로 JSON만 출력합니다.
+export const JUDGE_PROMPT = `당신은 RAG 챗봇 답변의 평가자입니다. 아래 [질문], [근거자료], [답변]을 읽고 다음 기준으로 JSON만 출력합니다.
 grounded: 답변 내용이 근거자료에서 나왔는가 (true 또는 false)
 noHalluc: 근거에 없는 사실을 지어내지 않았는가 (true 또는 false)
 cited: 답변에 [ID] 표시가 있는가 (true 또는 false)
@@ -17,10 +17,10 @@ const BOOL_FIELDS = ["grounded", "noHalluc", "cited", "refusal"] as const;
 
 export type JudgeInput = { query: string; chunks: { id: string; section: string; text: string }[]; answer: string };
 
-export function buildJudgeMessages(query: string, hits: SearchHit[], answer: string): ChatMessage[] {
+export function buildJudgeMessages(query: string, hits: SearchHit[], answer: string, prompt = JUDGE_PROMPT): ChatMessage[] {
   const sources = hits.map((h) => `[${h.chunk.id} | ${h.chunk.section}] ${h.chunk.text}`).join("\n\n");
   return [
-    { role: "system", content: JUDGE_PROMPT },
+    { role: "system", content: prompt },
     { role: "user", content: `[질문]\n${query}\n\n[근거자료]\n${sources}\n\n[답변]\n${answer}` },
   ];
 }
@@ -75,9 +75,15 @@ const ATTEMPTS: Attempt[] = [
 ];
 
 /** 답변이 끝난 뒤 같은 서버·모델로 판정한다. 400이면 거부될 만한 옵션을 하나씩 빼고 다시 보낸다. */
-export async function judgeAnswer(cfg: ApiConfig, query: string, hits: SearchHit[], answer: string): Promise<{ judge: Judge; input: JudgeInput }> {
+export async function judgeAnswer(
+  cfg: ApiConfig,
+  query: string,
+  hits: SearchHit[],
+  answer: string,
+  prompt = JUDGE_PROMPT,
+): Promise<{ judge: Judge; input: JudgeInput }> {
   const input: JudgeInput = { query, chunks: hits.map((h) => ({ id: h.chunk.id, section: h.chunk.section, text: h.chunk.text })), answer };
-  const base = buildJudgeMessages(query, hits, answer);
+  const base = buildJudgeMessages(query, hits, answer, prompt);
   let res: Response | null = null;
   for (const a of ATTEMPTS) {
     const messages = a.jsonFormat ? base : [base[0], { ...base[1], content: `${base[1].content}\n\n${JSON_ONLY}` }];
@@ -100,4 +106,14 @@ export async function judgeAnswer(cfg: ApiConfig, query: string, hits: SearchHit
   const choice = data.choices?.[0];
   if (!choice) throw new Error("판정 오류: choices가 비어 있어요.");
   return { judge: parseJudge(choice.message?.content ?? "", choice.finish_reason ?? "unknown"), input };
+}
+
+/** 배지 상세에서 복사한 입력 JSON을 판정용 SearchHit로 되돌린다(검색 순서 유지). url·vector는 판정에 쓰지 않는다. */
+export function hitsFromInput(input: JudgeInput): SearchHit[] {
+  const bad = () => new Error("입력 JSON 형식이 아니에요: { query, chunks: [{ id, section, text }], answer }가 필요해요.");
+  if (typeof input?.query !== "string" || typeof input.answer !== "string" || !Array.isArray(input.chunks)) throw bad();
+  return input.chunks.map((c) => {
+    if (typeof c?.id !== "string" || typeof c.section !== "string" || typeof c.text !== "string") throw bad();
+    return { chunk: { id: c.id, section: c.section, text: c.text, url: "", vector: [] }, score: 0, method: "vector" as const };
+  });
 }

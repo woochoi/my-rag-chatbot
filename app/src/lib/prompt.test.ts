@@ -61,4 +61,16 @@ describe("buildMessages", () => {
     expect(user.content).not.toContain(WEAK_NOTE);
     expect(buildMessages("질문", result(true), now)[1].content).toContain(WEAK_NOTE);
   });
+  // Task 8 평가(baseline)에서 나온 문제에 맞춘 문구. README 참고.
+  test("system v2: 인용 문장마다 '법 제N조'/'시행령 제N조'를 [ID] 앞에 쓰도록 예시", () => {
+    expect(system.content).toContain("시행령 제16조에 따라");
+    expect(system.content).toContain("조문 번호만 쓰지 않습니다");
+  });
+  test("system v2: 범위 밖 문구와 자문 아님 문구는 해당할 때만, 그 밖에는 붙이지 않음", () => {
+    expect(system.content).toContain("관련 없는 질문에만");
+    expect(system.content).toContain("그 밖의 답변에는 붙이지 않습니다");
+  });
+  test("system v2: 개정·시행 예정·연도 질문은 첫 문장이 현행법 안내", () => {
+    expect(system.content).toContain(`첫 문장으로 "${DOMAIN.currentLawNotice}"`);
+  });
 });

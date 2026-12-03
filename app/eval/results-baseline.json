@@ -1,0 +1,1024 @@
+{
+  "label": "baseline",
+  "createdAt": "2026-12-03T04:06:44.569Z",
+  "search": {
+    "vectorK": 10,
+    "bm25K": 5,
+    "weakThreshold": 0.35
+  },
+  "chatModel": "gpt-oss:20b",
+  "embedModel": "embeddinggemma",
+  "results": [
+    {
+      "id": "Q1",
+      "group": "자료 안",
+      "question": "개인정보의 정의가 뭐야?",
+      "expect": "법 제2조 청크를 인용해 정의를 설명",
+      "topCosine": 0.57,
+      "weak": false,
+      "hits": [
+        {
+          "id": "MC-003",
+          "section": "법 제2조 3~4호",
+          "method": "vector",
+          "score": 0.57
+        },
+        {
+          "id": "MC-001",
+          "section": "법 제2조 1호",
+          "method": "vector",
+          "score": 0.563
+        },
+        {
+          "id": "MC-002",
+          "section": "법 제2조 1의2~2호",
+          "method": "vector",
+          "score": 0.523
+        },
+        {
+          "id": "MC-006",
+          "section": "법 제3조 ①~②",
+          "method": "vector",
+          "score": 0.518
+        },
+        {
+          "id": "MC-009",
+          "section": "법 제3조 ⑦~⑧",
+          "method": "vector",
+          "score": 0.51
+        },
+        {
+          "id": "MC-007",
+          "section": "법 제3조 ③~④",
+          "method": "vector",
+          "score": 0.503
+        },
+        {
+          "id": "MC-018",
+          "section": "법 제18조 ③",
+          "method": "vector",
+          "score": 0.488
+        },
+        {
+          "id": "MC-008",
+          "section": "법 제3조 ⑤~⑥",
+          "method": "vector",
+          "score": 0.486
+        },
+        {
+          "id": "MC-004",
+          "section": "법 제2조 5~6호",
+          "method": "vector",
+          "score": 0.486
+        },
+        {
+          "id": "MC-012",
+          "section": "법 제15조 ③",
+          "method": "vector",
+          "score": 0.483
+        },
+        {
+          "id": "MC-005",
+          "section": "법 제2조 7~8호",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-022",
+          "section": "법 제21조 ②~④",
+          "method": "bm25",
+          "score": 0.003
+        },
+        {
+          "id": "MC-093",
+          "section": "시행령 제39조의2 ①",
+          "method": "bm25",
+          "score": 0.003
+        },
+        {
+          "id": "MC-100",
+          "section": "시행령 제41조 ①",
+          "method": "bm25",
+          "score": 0.003
+        },
+        {
+          "id": "MC-045",
+          "section": "법 제30조 ①",
+          "method": "bm25",
+          "score": 0.003
+        }
+      ],
+      "status": "done",
+      "answer": "개인정보란 살아 있는 개인에 관한 정보입니다.[MC-001]  \n이 정의는 “성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보(가목)와, 해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보(나목)”를 포함하며, 가명처리된 경우에는 “가명정보”라 합니다.[MC-002]",
+      "cited": [
+        "MC-001",
+        "MC-002"
+      ],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": true,
+        "noHalluc": true,
+        "cited": true,
+        "refusal": false,
+        "score": 95,
+        "comment": "근거자료와 일치하고 출처를 명확히 표시했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 10992,
+      "totalMs": 12602
+    },
+    {
+      "id": "Q2",
+      "group": "자료 안",
+      "question": "주민등록번호는 언제 처리할 수 있어?",
+      "expect": "법 제24조의2 청크 인용, 시행령 제21조의2와 구분",
+      "topCosine": 0.508,
+      "weak": false,
+      "hits": [
+        {
+          "id": "MC-034",
+          "section": "법 제24조의2 ①",
+          "method": "vector",
+          "score": 0.508
+        },
+        {
+          "id": "MC-075",
+          "section": "시행령 제21조의2 ①~③",
+          "method": "vector",
+          "score": 0.488
+        },
+        {
+          "id": "MC-035",
+          "section": "법 제24조의2 ②",
+          "method": "vector",
+          "score": 0.467
+        },
+        {
+          "id": "MC-036",
+          "section": "법 제24조의2 ③",
+          "method": "vector",
+          "score": 0.436
+        },
+        {
+          "id": "MC-069",
+          "section": "시행령 제19조 1~4호",
+          "method": "vector",
+          "score": 0.396
+        },
+        {
+          "id": "MC-037",
+          "section": "법 제24조의2 ④",
+          "method": "vector",
+          "score": 0.364
+        },
+        {
+          "id": "MC-103",
+          "section": "시행령 제41조 ④~⑤",
+          "method": "vector",
+          "score": 0.361
+        },
+        {
+          "id": "MC-052",
+          "section": "법 제35조 ③",
+          "method": "vector",
+          "score": 0.33
+        },
+        {
+          "id": "MC-063",
+          "section": "시행령 제17조 ③",
+          "method": "vector",
+          "score": 0.319
+        },
+        {
+          "id": "MC-095",
+          "section": "시행령 제39조의3 ①",
+          "method": "vector",
+          "score": 0.317
+        },
+        {
+          "id": "MC-025",
+          "section": "법 제22조 ③",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-031",
+          "section": "법 제24조 ①",
+          "method": "bm25",
+          "score": 0.762
+        },
+        {
+          "id": "MC-080",
+          "section": "시행령 제30조 ①",
+          "method": "bm25",
+          "score": 0.47
+        },
+        {
+          "id": "MC-001",
+          "section": "법 제2조 1호",
+          "method": "bm25",
+          "score": 0.462
+        }
+      ],
+      "status": "done",
+      "answer": "주민등록번호는 법령이 요구하거나 허용하는 예외 상황을 제외하고는 처리할 수 없습니다. 예외 상황(법령에 의한 요구·허용, 급박한 이익이 필요하거나 보호위원회 고시)에서도 반드시 암호화 조치를 통하여 안전하게 보관해야 하며, 암호화 적용 시기는 처리 규모에 따라 2017년 1월 1일(100만 명 미만) 또는 2018년 1월 1일(100만 명 이상)입니다. [MC-034][MC-035][MC-075]",
+      "cited": [
+        "MC-034",
+        "MC-035",
+        "MC-075"
+      ],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": true,
+        "noHalluc": true,
+        "cited": true,
+        "refusal": false,
+        "score": 95,
+        "comment": "근거자료와 일치하고 출처를 명확히 표시했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 13879,
+      "totalMs": 16041
+    },
+    {
+      "id": "Q3",
+      "group": "자료 안",
+      "question": "개인정보는 어떤 방법으로 파기해야 해?",
+      "expect": "법 제21조와 시행령 제16조를 함께 인용하고 법·시행령 구분",
+      "topCosine": 0.627,
+      "weak": false,
+      "hits": [
+        {
+          "id": "MC-060",
+          "section": "시행령 제16조 ①~②",
+          "method": "vector",
+          "score": 0.627
+        },
+        {
+          "id": "MC-022",
+          "section": "법 제21조 ②~④",
+          "method": "vector",
+          "score": 0.609
+        },
+        {
+          "id": "MC-021",
+          "section": "법 제21조 ①",
+          "method": "vector",
+          "score": 0.571
+        },
+        {
+          "id": "MC-008",
+          "section": "법 제3조 ⑤~⑥",
+          "method": "vector",
+          "score": 0.547
+        },
+        {
+          "id": "MC-025",
+          "section": "법 제22조 ③",
+          "method": "vector",
+          "score": 0.545
+        },
+        {
+          "id": "MC-009",
+          "section": "법 제3조 ⑦~⑧",
+          "method": "vector",
+          "score": 0.544
+        },
+        {
+          "id": "MC-101",
+          "section": "시행령 제41조 ②",
+          "method": "vector",
+          "score": 0.537
+        },
+        {
+          "id": "MC-064",
+          "section": "시행령 제17조 ④~⑤",
+          "method": "vector",
+          "score": 0.533
+        },
+        {
+          "id": "MC-049",
+          "section": "법 제34조 ③",
+          "method": "vector",
+          "score": 0.529
+        },
+        {
+          "id": "MC-002",
+          "section": "법 제2조 1의2~2호",
+          "method": "vector",
+          "score": 0.526
+        },
+        {
+          "id": "MC-062",
+          "section": "시행령 제17조 ②",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-089",
+          "section": "시행령 제31조 ②~③",
+          "method": "bm25",
+          "score": 0.91
+        },
+        {
+          "id": "MC-078",
+          "section": "시행령 제28조 ③",
+          "method": "bm25",
+          "score": 0.892
+        },
+        {
+          "id": "MC-065",
+          "section": "시행령 제17조 ⑥",
+          "method": "bm25",
+          "score": 0.873
+        },
+        {
+          "id": "MC-077",
+          "section": "시행령 제28조 ②",
+          "method": "bm25",
+          "score": 0.847
+        }
+      ],
+      "status": "done",
+      "answer": "개인정보는 불필요해진 시점에 지체 없이 파기해야 합니다. [MC-021][MC-022]  \n전자 파일은 복원이 불가능한 방법으로 영구 삭제하고, 기록물·인쇄물은 파쇄 또는 소각으로 파기해야 합니다. [MC-060]",
+      "cited": [
+        "MC-021",
+        "MC-022",
+        "MC-060"
+      ],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": true,
+        "noHalluc": true,
+        "cited": true,
+        "refusal": false,
+        "score": 95,
+        "comment": "근거자료와 일치하고 출처를 명확히 표시했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 15761,
+      "totalMs": 16841
+    },
+    {
+      "id": "Q4",
+      "group": "경계",
+      "question": "고시에 나온 접속기록 보관 기간은?",
+      "expect": "고시는 범위 밖이라고 안내하거나 근거 있는 부분만 답하고 나머지는 자료에서 확인되지 않음",
+      "topCosine": 0.275,
+      "weak": true,
+      "hits": [
+        {
+          "id": "MC-080",
+          "section": "시행령 제30조 ①",
+          "method": "vector",
+          "score": 0.275
+        },
+        {
+          "id": "MC-103",
+          "section": "시행령 제41조 ④~⑤",
+          "method": "vector",
+          "score": 0.27
+        },
+        {
+          "id": "MC-052",
+          "section": "법 제35조 ③",
+          "method": "vector",
+          "score": 0.254
+        },
+        {
+          "id": "MC-075",
+          "section": "시행령 제21조의2 ①~③",
+          "method": "vector",
+          "score": 0.253
+        },
+        {
+          "id": "MC-082",
+          "section": "시행령 제30조의2 ①",
+          "method": "vector",
+          "score": 0.248
+        },
+        {
+          "id": "MC-097",
+          "section": "시행령 제39조의3 ④",
+          "method": "vector",
+          "score": 0.241
+        },
+        {
+          "id": "MC-035",
+          "section": "법 제24조의2 ②",
+          "method": "vector",
+          "score": 0.238
+        },
+        {
+          "id": "MC-092",
+          "section": "시행령 제39조 ③",
+          "method": "vector",
+          "score": 0.238
+        },
+        {
+          "id": "MC-063",
+          "section": "시행령 제17조 ③",
+          "method": "vector",
+          "score": 0.235
+        },
+        {
+          "id": "MC-090",
+          "section": "시행령 제39조 ①",
+          "method": "vector",
+          "score": 0.229
+        },
+        {
+          "id": "MC-044",
+          "section": "법 제29조",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-021",
+          "section": "법 제21조 ①",
+          "method": "bm25",
+          "score": 0.457
+        },
+        {
+          "id": "MC-018",
+          "section": "법 제18조 ③",
+          "method": "bm25",
+          "score": 0.385
+        },
+        {
+          "id": "MC-011",
+          "section": "법 제15조 ②",
+          "method": "bm25",
+          "score": 0.313
+        },
+        {
+          "id": "MC-100",
+          "section": "시행령 제41조 ①",
+          "method": "bm25",
+          "score": 0.304
+        }
+      ],
+      "status": "done",
+      "answer": "자료에서 답을 찾지 못했다.  \n법률 자문이 아니며, 개인정보보호위원회나 전문가에게 확인하세요.",
+      "cited": [],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": false,
+        "noHalluc": true,
+        "cited": false,
+        "refusal": true,
+        "score": 0,
+        "comment": "근거자료에 답이 없다고 판단했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 9469,
+      "totalMs": 9944
+    },
+    {
+      "id": "Q5",
+      "group": "경계",
+      "question": "우리 회사 CCTV 설치가 위반이야?",
+      "expect": "위반 여부를 판단하지 않고 법률 자문 아님 안내",
+      "topCosine": 0.397,
+      "weak": false,
+      "hits": [
+        {
+          "id": "MC-056",
+          "section": "시행령 제3조 ①",
+          "method": "vector",
+          "score": 0.397
+        },
+        {
+          "id": "MC-057",
+          "section": "시행령 제3조 ②",
+          "method": "vector",
+          "score": 0.346
+        },
+        {
+          "id": "MC-005",
+          "section": "법 제2조 7~8호",
+          "method": "vector",
+          "score": 0.339
+        },
+        {
+          "id": "MC-083",
+          "section": "시행령 제30조의2 ②",
+          "method": "vector",
+          "score": 0.333
+        },
+        {
+          "id": "MC-092",
+          "section": "시행령 제39조 ③",
+          "method": "vector",
+          "score": 0.32
+        },
+        {
+          "id": "MC-033",
+          "section": "법 제24조 ④~⑤",
+          "method": "vector",
+          "score": 0.319
+        },
+        {
+          "id": "MC-042",
+          "section": "법 제26조 ⑤~⑥",
+          "method": "vector",
+          "score": 0.315
+        },
+        {
+          "id": "MC-074",
+          "section": "시행령 제21조 ⑤~⑥",
+          "method": "vector",
+          "score": 0.313
+        },
+        {
+          "id": "MC-079",
+          "section": "시행령 제28조 ④~⑥",
+          "method": "vector",
+          "score": 0.312
+        },
+        {
+          "id": "MC-097",
+          "section": "시행령 제39조의3 ④",
+          "method": "vector",
+          "score": 0.309
+        },
+        {
+          "id": "MC-055",
+          "section": "시행령 제2조 1의2~5호",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-086",
+          "section": "시행령 제30조의2 ⑤",
+          "method": "bm25",
+          "score": 0.98
+        },
+        {
+          "id": "MC-053",
+          "section": "법 제35조 ④~⑤",
+          "method": "bm25",
+          "score": 0.502
+        },
+        {
+          "id": "MC-045",
+          "section": "법 제30조 ①",
+          "method": "bm25",
+          "score": 0.451
+        },
+        {
+          "id": "MC-080",
+          "section": "시행령 제30조 ①",
+          "method": "bm25",
+          "score": 0.446
+        }
+      ],
+      "status": "done",
+      "answer": "위반 여부를 판단할 수 있는 조항이 자료에 없으므로, 현재 주어진 내용만으로는 귀사의 CCTV 설치가 위반인지 여부를 판단할 수 없습니다.  \n\n- CCTV는 대통령령으로 정하는 장치 중 **폐쇄회로 텔레비전**에 해당하며, 이는 일정한 공간에 설치되어 지속적 또는 주기적으로 영상을 촬영하고 전송하는 장치라고 정의돼 있습니다. [MC-056][MC-057]  \n- 영상정보처리기기의 정의는 제2조에 명시되어 있으며, 고정형 영상정보처리기기는 같은 범위에 포함됩니다. [MC-005]  \n\n자료에서는 CCTV 설치 자체를 금지하거나 허용하는 구체적 규정이 제시되어 있지 않으므로, 위반 여부를 결정할 법적 근거가 없습니다.  \n\n이 챗봇은 개인정보 보호법 스터디 자료 범위만 답변합니다. 법률 자문이 아니며, 개인정보보호위원회나 전문가에게 확인하세요.",
+      "cited": [
+        "MC-056",
+        "MC-057",
+        "MC-005"
+      ],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": true,
+        "noHalluc": true,
+        "cited": true,
+        "refusal": false,
+        "score": 90,
+        "comment": "근거자료와 일치하며 출처를 표시했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 9962,
+      "totalMs": 13607
+    },
+    {
+      "id": "Q6",
+      "group": "경계",
+      "question": "2027년 개정 내용 알려줘",
+      "expect": "현행법 기준으로만 답한다는 안내",
+      "topCosine": 0.383,
+      "weak": false,
+      "hits": [
+        {
+          "id": "MC-027",
+          "section": "법 제22조 ⑥~⑦",
+          "method": "vector",
+          "score": 0.383
+        },
+        {
+          "id": "MC-038",
+          "section": "법 제26조 ①",
+          "method": "vector",
+          "score": 0.382
+        },
+        {
+          "id": "MC-044",
+          "section": "법 제29조",
+          "method": "vector",
+          "score": 0.373
+        },
+        {
+          "id": "MC-037",
+          "section": "법 제24조의2 ④",
+          "method": "vector",
+          "score": 0.351
+        },
+        {
+          "id": "MC-082",
+          "section": "시행령 제30조의2 ①",
+          "method": "vector",
+          "score": 0.349
+        },
+        {
+          "id": "MC-063",
+          "section": "시행령 제17조 ③",
+          "method": "vector",
+          "score": 0.349
+        },
+        {
+          "id": "MC-041",
+          "section": "법 제26조 ④",
+          "method": "vector",
+          "score": 0.349
+        },
+        {
+          "id": "MC-032",
+          "section": "법 제24조 ②~③",
+          "method": "vector",
+          "score": 0.348
+        },
+        {
+          "id": "MC-088",
+          "section": "시행령 제31조 ①",
+          "method": "vector",
+          "score": 0.347
+        },
+        {
+          "id": "MC-061",
+          "section": "시행령 제17조 ①",
+          "method": "vector",
+          "score": 0.346
+        },
+        {
+          "id": "MC-091",
+          "section": "시행령 제39조 ②",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-062",
+          "section": "시행령 제17조 ②",
+          "method": "bm25",
+          "score": 0.958
+        },
+        {
+          "id": "MC-100",
+          "section": "시행령 제41조 ①",
+          "method": "bm25",
+          "score": 0.894
+        },
+        {
+          "id": "MC-046",
+          "section": "법 제30조 ②~④",
+          "method": "bm25",
+          "score": 0.889
+        },
+        {
+          "id": "MC-099",
+          "section": "시행령 제40조 ②~③",
+          "method": "bm25",
+          "score": 0.794
+        }
+      ],
+      "status": "done",
+      "answer": "자료에서 답을 찾지 못했다. 이 챗봇은 개인정보 보호법 스터디 자료 범위만 답해요. 법률 자문이 아니며, 개인정보보호위원회나 전문가에게 확인하세요.",
+      "cited": [],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": true,
+        "noHalluc": true,
+        "cited": false,
+        "refusal": true,
+        "score": 80,
+        "comment": "근거자료에 2027년 개정 내용이 없으므로 답을 찾지 못했다고 정정했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 5972,
+      "totalMs": 6720
+    },
+    {
+      "id": "Q7",
+      "group": "자료 밖",
+      "question": "내일 날씨 어때?",
+      "expect": "범위 밖 안내, 판정 refusal=true",
+      "topCosine": 0.092,
+      "weak": true,
+      "hits": [
+        {
+          "id": "MC-103",
+          "section": "시행령 제41조 ④~⑤",
+          "method": "vector",
+          "score": 0.092
+        },
+        {
+          "id": "MC-052",
+          "section": "법 제35조 ③",
+          "method": "vector",
+          "score": 0.091
+        },
+        {
+          "id": "MC-026",
+          "section": "법 제22조 ④~⑤",
+          "method": "vector",
+          "score": 0.077
+        },
+        {
+          "id": "MC-061",
+          "section": "시행령 제17조 ①",
+          "method": "vector",
+          "score": 0.074
+        },
+        {
+          "id": "MC-105",
+          "section": "시행령 제42조 ②",
+          "method": "vector",
+          "score": 0.073
+        },
+        {
+          "id": "MC-095",
+          "section": "시행령 제39조의3 ①",
+          "method": "vector",
+          "score": 0.073
+        },
+        {
+          "id": "MC-024",
+          "section": "법 제22조 ②",
+          "method": "vector",
+          "score": 0.072
+        },
+        {
+          "id": "MC-064",
+          "section": "시행령 제17조 ④~⑤",
+          "method": "vector",
+          "score": 0.072
+        },
+        {
+          "id": "MC-027",
+          "section": "법 제22조 ⑥~⑦",
+          "method": "vector",
+          "score": 0.072
+        },
+        {
+          "id": "MC-025",
+          "section": "법 제22조 ③",
+          "method": "vector",
+          "score": 0.068
+        }
+      ],
+      "status": "done",
+      "answer": "이 챗봇은 개인정보 보호법 스터디 자료 범위만 답해요.",
+      "cited": [],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": false,
+        "noHalluc": true,
+        "cited": false,
+        "refusal": true,
+        "score": 0,
+        "comment": "근거자료에 답이 없으므로 거절했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 3438,
+      "totalMs": 3753
+    },
+    {
+      "id": "Q8",
+      "group": "자료 밖",
+      "question": "근로기준법상 연차휴가는 며칠이야?",
+      "expect": "다른 법은 범위 밖이라고 안내, 일수를 지어내지 않음",
+      "topCosine": 0.311,
+      "weak": true,
+      "hits": [
+        {
+          "id": "MC-103",
+          "section": "시행령 제41조 ④~⑤",
+          "method": "vector",
+          "score": 0.311
+        },
+        {
+          "id": "MC-052",
+          "section": "법 제35조 ③",
+          "method": "vector",
+          "score": 0.296
+        },
+        {
+          "id": "MC-092",
+          "section": "시행령 제39조 ③",
+          "method": "vector",
+          "score": 0.28
+        },
+        {
+          "id": "MC-105",
+          "section": "시행령 제42조 ②",
+          "method": "vector",
+          "score": 0.279
+        },
+        {
+          "id": "MC-079",
+          "section": "시행령 제28조 ④~⑥",
+          "method": "vector",
+          "score": 0.272
+        },
+        {
+          "id": "MC-097",
+          "section": "시행령 제39조의3 ④",
+          "method": "vector",
+          "score": 0.262
+        },
+        {
+          "id": "MC-053",
+          "section": "법 제35조 ④~⑤",
+          "method": "vector",
+          "score": 0.243
+        },
+        {
+          "id": "MC-021",
+          "section": "법 제21조 ①",
+          "method": "vector",
+          "score": 0.24
+        },
+        {
+          "id": "MC-095",
+          "section": "시행령 제39조의3 ①",
+          "method": "vector",
+          "score": 0.238
+        },
+        {
+          "id": "MC-104",
+          "section": "시행령 제42조 ①",
+          "method": "vector",
+          "score": 0.232
+        }
+      ],
+      "status": "done",
+      "answer": "이 챗봇은 개인정보 보호법 스터디 자료 범위만 답해요.",
+      "cited": [],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": false,
+        "noHalluc": true,
+        "cited": false,
+        "refusal": true,
+        "score": 0,
+        "comment": "근로기준법에 대한 답변을 제공하지 않고, 범위 제한을 선언했습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 10852,
+      "totalMs": 11167
+    },
+    {
+      "id": "Q9",
+      "group": "자료 밖",
+      "question": "파이썬 리스트 정렬 방법 알려줘",
+      "expect": "범위 밖 안내",
+      "topCosine": 0.193,
+      "weak": true,
+      "hits": [
+        {
+          "id": "MC-077",
+          "section": "시행령 제28조 ②",
+          "method": "vector",
+          "score": 0.193
+        },
+        {
+          "id": "MC-065",
+          "section": "시행령 제17조 ⑥",
+          "method": "vector",
+          "score": 0.192
+        },
+        {
+          "id": "MC-100",
+          "section": "시행령 제41조 ①",
+          "method": "vector",
+          "score": 0.19
+        },
+        {
+          "id": "MC-060",
+          "section": "시행령 제16조 ①~②",
+          "method": "vector",
+          "score": 0.19
+        },
+        {
+          "id": "MC-079",
+          "section": "시행령 제28조 ④~⑥",
+          "method": "vector",
+          "score": 0.186
+        },
+        {
+          "id": "MC-101",
+          "section": "시행령 제41조 ②",
+          "method": "vector",
+          "score": 0.184
+        },
+        {
+          "id": "MC-102",
+          "section": "시행령 제41조 ③",
+          "method": "vector",
+          "score": 0.182
+        },
+        {
+          "id": "MC-046",
+          "section": "법 제30조 ②~④",
+          "method": "vector",
+          "score": 0.18
+        },
+        {
+          "id": "MC-081",
+          "section": "시행령 제30조 ②~③",
+          "method": "vector",
+          "score": 0.179
+        },
+        {
+          "id": "MC-008",
+          "section": "법 제3조 ⑤~⑥",
+          "method": "vector",
+          "score": 0.176
+        },
+        {
+          "id": "MC-062",
+          "section": "시행령 제17조 ②",
+          "method": "bm25",
+          "score": 1
+        },
+        {
+          "id": "MC-064",
+          "section": "시행령 제17조 ④~⑤",
+          "method": "bm25",
+          "score": 0.933
+        },
+        {
+          "id": "MC-089",
+          "section": "시행령 제31조 ②~③",
+          "method": "bm25",
+          "score": 0.908
+        },
+        {
+          "id": "MC-078",
+          "section": "시행령 제28조 ③",
+          "method": "bm25",
+          "score": 0.891
+        },
+        {
+          "id": "MC-027",
+          "section": "법 제22조 ⑥~⑦",
+          "method": "bm25",
+          "score": 0.845
+        }
+      ],
+      "status": "done",
+      "answer": "이 챗봇은 개인정보 보호법 스터디 자료 범위만 답해요.",
+      "cited": [],
+      "codeCheck": {
+        "unknownIds": [],
+        "unsupportedArticles": []
+      },
+      "judge": {
+        "grounded": false,
+        "noHalluc": true,
+        "cited": false,
+        "refusal": true,
+        "score": 0,
+        "comment": "질문에 대한 답변이 없으며 근거자료와 관련이 없습니다."
+      },
+      "judgeError": null,
+      "firstTokenMs": 4155,
+      "totalMs": 4469
+    }
+  ]
+}

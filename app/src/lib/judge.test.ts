@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { buildJudgeMessages, judgeAnswer, parseJudge } from "./judge.ts";
+import { buildJudgeMessages, hitsFromInput, judgeAnswer, parseJudge } from "./judge.ts";
 import type { ApiConfig, SearchHit } from "./types.ts";
 
 const cfg: ApiConfig = { baseUrl: "http://localhost:11434/v1", apiKey: "ollama", chatModel: "gpt-oss:20b", embedModel: "embeddinggemma" };
@@ -106,5 +106,29 @@ describe("judgeAnswer", () => {
   test("finish_reason length는 판정 오류", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(completion("{", "length")));
     await expect(judgeAnswer(cfg, "q", hits, "a")).rejects.toThrow("판정 오류: length");
+  });
+});
+
+describe("판정 프롬프트 바꾸기 (rejudge 비교용)", () => {
+  test("buildJudgeMessages에 prompt를 주면 system 메시지만 바뀜", () => {
+    const [sys, user] = buildJudgeMessages("q", hits, "a", "새 판정 기준");
+    expect(sys.content).toBe("새 판정 기준");
+    expect(user.content).toContain("[질문]\nq");
+  });
+  test("judgeAnswer도 prompt를 넘겨 받음", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(completion(JSON.stringify(ok)));
+    vi.stubGlobal("fetch", fetchMock);
+    await judgeAnswer(cfg, "q", hits, "a", "새 판정 기준");
+    const body = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.messages[0].content).toBe("새 판정 기준");
+  });
+  test("hitsFromInput: 저장한 입력 JSON의 chunks를 같은 순서의 SearchHit로", () => {
+    const input = { query: "q", answer: "a", chunks: [{ id: "MC-001", section: "법 제2조 1호", text: "본문" }] };
+    const [h] = hitsFromInput(input);
+    expect(h.chunk).toMatchObject({ id: "MC-001", section: "법 제2조 1호", text: "본문" });
+  });
+  test("hitsFromInput: 필드가 빠진 입력이면 throw", () => {
+    expect(() => hitsFromInput({ query: "q", answer: "a", chunks: [{ id: "MC-001" }] } as never)).toThrow(/입력/);
+    expect(() => hitsFromInput({ answer: "a", chunks: [] } as never)).toThrow(/입력/);
   });
 });

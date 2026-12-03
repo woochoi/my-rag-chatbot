@@ -28,7 +28,7 @@
 | `question-vector.json`, `window.questionVector` 복사, `check-retrieval --compare` 0.99 비교, WASM과 WebGPU 벡터 비교 | 하지 않아요. 문서와 질문이 같은 Ollama 엔드포인트를 쓰니 필요 없어요. 대신 `moducon-docs.json`의 `meta.embedModel`과 `dim`이 현재 설정과 다르면 검색을 막아요 |
 | 판정이 비면 `chat_template_kwargs: {"enable_thinking": false}` (Qwen 전용) | `reasoning_effort: "low"`. 400 오류가 나면 이 옵션을 빼고 다시 보내요 |
 | 모든 요청에 `ngrok-skip-browser-warning: 1` 헤더 | 주소가 ngrok일 때만 붙여요. Ollama CORS가 이 헤더를 거부할 수 있어요 |
-| 벡터 1위 코사인 임계값 0.55 고정 | 지금은 임시로 0.3을 써요(관련 질문 0.399~0.695, 범위 밖 약 0.09). 계획의 Task 8에서 내 데이터로 다시 측정해요 |
+| 벡터 1위 코사인 임계값 0.55 고정 | Task 8에서 Q1~Q9로 다시 재서 0.35로 정했어요(자료 안 0.399~0.627, 자료 밖 0.092~0.311). README 평가 절 참고 |
 | "Colab은 모든 출처를 허용" | 배포 주소에서 쓰려면 Mac에 `OLLAMA_ORIGINS="https://<계정>.github.io"` 설정이 필요해요. `localhost` 출처는 기본으로 허용돼요 |
 | Ollama가 꺼져도 검색과 출처 칩은 동작 | 검색에도 Ollama가 필요해요. Ollama가 꺼지면 연결 실패 배너와 재시도 버튼을 보여 줘요 |
 | `/models`의 다른 모델로 답변 비교, Gemini 비교 | 하지 않아요. 모델은 `gpt-oss:20b` 하나라 판정 프롬프트만 바꿔서 비교해요 |

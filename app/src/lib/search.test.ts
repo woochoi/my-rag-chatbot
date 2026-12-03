@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { DOC_PREFIX, QUERY_PREFIX } from "./embed.ts";
-import { assertStoreCompatible, bm25Scores, cosine, hybridSearch, tokenize } from "./search.ts";
+import { DEFAULT_SEARCH, assertStoreCompatible, bm25Scores, cosine, hybridSearch, tokenize } from "./search.ts";
 import type { DocChunk, DocStore } from "./types.ts";
 
 const chunk = (id: string, text: string, vector: number[]): DocChunk => ({ id, text, vector, url: `https://x/${id}`, section: `법 ${id}` });
@@ -100,5 +100,12 @@ describe("assertStoreCompatible", () => {
   });
   test("질문 접두어가 다르면 throw", () => {
     expect(() => assertStoreCompatible({ ...real, meta: { ...real.meta, queryPrefix: "query: " } }, "embeddinggemma")).toThrow("벡터를 다시 만드세요");
+  });
+});
+
+describe("DEFAULT_SEARCH", () => {
+  // Task 8 측정: 자료 안 0.399~0.627, 자료 밖 0.092~0.311. README 참고.
+  test("weakThreshold는 Q1~Q9로 다시 맞춘 0.35", () => {
+    expect(DEFAULT_SEARCH.weakThreshold).toBe(0.35);
   });
 });
