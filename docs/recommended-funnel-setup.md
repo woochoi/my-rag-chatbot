@@ -118,18 +118,30 @@ flowchart LR
 
 ### 처음 한 번
 
-1. **Tailscale 준비**
-   - Tailscale 앱을 설치하고 로그인해요. 앱 설정에서 로그인할 때 실행되게 둬요.
-   - Tailscale 관리 화면에서 **HTTPS 인증서**와 **Funnel**을 켜요(정책 파일에 Funnel 허용 추가).
-   - Mac의 Tailscale 주소를 확인해요: `https://<내Mac이름>.<tailnet>.ts.net`
+1. **Tailscale 가입과 준비**
+   - **가입은 나(운영자)만 해요.** 방문자는 가입할 필요가 없어요. Funnel 주소는 인터넷에 공개돼서 Tailscale 없이 접속해요.
+   - **무료 개인 플랜(Personal)**으로 충분해요. Funnel도 무료 플랜에서 쓸 수 있어요.
+   - Tailscale은 비밀번호를 따로 만들지 않아요. Mac에 Tailscale 앱을 설치하고 **Google, GitHub, Microsoft, Apple 계정으로 로그인**하면 가입이 돼요. 이때 내 tailnet이 생기고 이 Mac이 첫 기기로 등록돼요.
+   - 앱 설정에서 로그인할 때 실행되게 둬요.
+   - 관리 화면에서 켤 것:
+     - **MagicDNS**: 기본으로 켜져 있어요.
+     - **HTTPS 인증서**: DNS 설정 화면에서 켜요.
+     - **Funnel 허용**: 처음 `tailscale funnel`을 실행하면 켜는 링크를 알려 줘요. 정책 파일에 직접 추가해도 돼요.
 
-2. **Caddy 설치**
+2. **이름 정하기 (Funnel을 켜기 전에)**
+   - Funnel 주소 `https://<기기 이름>.<tailnet 이름>.ts.net`에는 두 이름이 그대로 공개돼요.
+   - **기기 이름**: Mac 이름이 `woochoi-macbook-pro`처럼 개인 이름이 들어간 경우가 많아요. 관리 화면의 기기 목록에서 `rag`처럼 중립적인 이름으로 바꿔요.
+   - **tailnet 이름**: 기본은 `tail1a2b3c.ts.net` 같은 무작위 이름이에요. 관리 화면에서 제안하는 후보 중 하나로 바꿀 수도 있어요.
+   - 주소가 앱 기본값(`VITE_DEFAULT_BASE_URL`)에 들어가면 나중에 바꾸기 번거로우니 먼저 정해요.
+   - 정한 주소를 확인해요: `https://<기기 이름>.<tailnet 이름>.ts.net`
+
+3. **Caddy 설치**
 
    ```bash
    brew install caddy
    ```
 
-3. **토큰 만들기**
+4. **토큰 만들기**
 
    ```bash
    openssl rand -hex 24
@@ -137,7 +149,7 @@ flowchart LR
 
    저장소·README·코드에는 넣지 않아요(CLAUDE.md 규칙).
 
-4. **Caddy 설정**: 저장소 밖 `~/ollama-proxy/Caddyfile`에 둬요.
+5. **Caddy 설정**: 저장소 밖 `~/ollama-proxy/Caddyfile`에 둬요.
 
    ```caddyfile
    :8080 {
@@ -164,32 +176,32 @@ flowchart LR
    }
    ```
 
-5. **Caddy 자동 시작**: `~/Library/LaunchAgents/com.woochoi.ollama-proxy.plist`를 만들어요.
+6. **Caddy 자동 시작**: `~/Library/LaunchAgents/com.woochoi.ollama-proxy.plist`를 만들어요.
    - 실행: `/opt/homebrew/bin/caddy run --config ~/ollama-proxy/Caddyfile`
    - `RunAtLoad`와 `KeepAlive`를 켜요.
    - 토큰은 plist의 `EnvironmentVariables`에 `OLLAMA_PROXY_TOKEN`으로 넣어요. 파일 권한은 `chmod 600`으로 나만 읽게 해요.
    - `brew services`는 환경 변수를 넘기기 불편해서 LaunchAgent를 직접 써요.
 
-6. **Funnel 켜기** (한 번 켜 두면 재부팅 뒤에도 유지돼요)
+7. **Funnel 켜기** (한 번 켜 두면 재부팅 뒤에도 유지돼요)
 
    ```bash
    tailscale funnel --bg 8080
    tailscale funnel status
    ```
 
-7. **잠자기 막기**: 시스템 설정 → 배터리 → 옵션에서 "전원 어댑터 사용 시 디스플레이가 꺼져 있을 때 자동으로 잠자기 방지"를 켜요. 전원은 연결해 둬요.
+8. **잠자기 막기**: 시스템 설정 → 배터리 → 옵션에서 "전원 어댑터 사용 시 디스플레이가 꺼져 있을 때 자동으로 잠자기 방지"를 켜요. 전원은 연결해 둬요.
 
-8. **Ollama**: 지금 LaunchAgent(`com.woochoi.ollama-origins`)가 `OLLAMA_ORIGINS`를 설정하고 Ollama를 실행해요. 바꿀 것이 없어요.
+9. **Ollama**: 지금 LaunchAgent(`com.woochoi.ollama-origins`)가 `OLLAMA_ORIGINS`를 설정하고 Ollama를 실행해요. 바꿀 것이 없어요.
 
-9. **확인**
-   - 키 없이 요청하면 401이 와야 해요.
+10. **확인**
+    - 키 없이 요청하면 401이 와야 해요.
 
-     ```bash
-     curl -i https://<내Mac이름>.<tailnet>.ts.net/v1/models
-     ```
+      ```bash
+      curl -i https://<기기 이름>.<tailnet 이름>.ts.net/v1/models
+      ```
 
-   - 배포 주소에서 키를 넣고 질문해 봐요.
-   - Mac을 재부팅한 뒤 다시 확인해요.
+    - 배포 주소에서 키를 넣고 질문해 봐요.
+    - Mac을 재부팅한 뒤 다시 확인해요.
 
 ### 앱 코드 변경 (작아요)
 
