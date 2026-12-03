@@ -15,17 +15,17 @@
 |---|---|
 | 프런트엔드 | Vite + React 19 + TypeScript. 서버 코드 없이 브라우저에서 모두 돌아요(검색·프롬프트 조립·판정 파싱 포함) |
 | 호스팅 | GitHub Pages (`/my-rag-chatbot/`). 정적 파일(HTML·JS·`moducon-docs.json`)만 내려줘요 |
-| 모델 서버 | 방문자 PC의 Ollama (`http://localhost:11434/v1`, OpenAI 호환 API) |
+| 모델 서버 | 배포: 운영자 Mac의 Ollama를 Tailscale Funnel(`https://macbookpro.tail5f680e.ts.net/v1`)과 Caddy 키 검사로 공개. 개발: `http://localhost:11434/v1`. 모두 OpenAI 호환 API |
 | 임베딩 모델 | `embeddinggemma` (768차원). 문서 접두어 `title: {section} \| text: `, 질문 접두어 `task: search result \| query: `, L2 정규화 |
 | 답변·판정 모델 | `gpt-oss:20b`, 컨텍스트 16k. 답변은 스트리밍, 판정은 `stream:false` + `json_object` |
 | 검색 자료 | `moducon-docs.json`: 항 단위 청크 105개와 각 벡터. `meta.embedModel`·`dim`이 설정과 다르면 검색을 막아요 |
 | 원본 자료 | study-class PostgreSQL (읽기 전용으로 내보내기만 해요. RAG용 DB는 따로 없어요) |
 | 개발 머신 | Apple M5 Pro, 메모리 24GB, Node 24 |
-| 배포 | GitHub Actions: `npm test` → `npm run build` → Pages 배포 |
+| 배포 | GitHub Actions: `npm test` → `npm run build` → Pages 배포. 빌드할 때 저장소 변수 `DEFAULT_BASE_URL`을 `VITE_DEFAULT_BASE_URL`로 넣어 기본 주소를 정해요 |
 
 ### 전체 구성도
 
-페이지는 GitHub Pages에서 받지만, 모델 요청은 브라우저가 **같은 PC의 Ollama**로 직접 보내요. 그래서 질문과 답변은 외부 서버를 거치지 않고, Pages 출처를 허용하도록 `OLLAMA_ORIGINS`를 설정해야 해요.
+아래 그림은 방문자가 **자기 PC의 Ollama**를 쓰는 경우예요. 페이지는 GitHub Pages에서 받지만, 모델 요청은 브라우저가 Ollama로 직접 보내요. 그래서 Pages 출처를 허용하도록 `OLLAMA_ORIGINS`를 설정해야 해요. 지금 배포 주소의 기본 구성(운영자 Mac의 Ollama를 Tailscale Funnel로 공개)은 그림의 "방문자 PC" 안 Ollama 자리에 Funnel → Caddy → 운영자 Mac의 Ollama가 들어가요. 그 그림은 [docs/recommended-funnel-setup.md](docs/recommended-funnel-setup.md)에 있어요.
 
 ```mermaid
 flowchart TB
@@ -112,22 +112,29 @@ API 키·`DATABASE_URL` 같은 비밀 값은 번들·저장소에 들어가지 �
 
 배포 주소: **https://woochoi.github.io/my-rag-chatbot/**
 
-> 이 앱은 **방문자 PC의 로컬 Ollama**를 사용합니다. 페이지는 GitHub Pages에서 받지만, 질문 임베딩·답변·판정 요청은 브라우저가 내 PC의 Ollama(`localhost:11434`)로 직접 보내요. 질문과 답변은 외부 서버로 나가지 않아요. Ollama가 없거나 꺼져 있으면 연결 실패 배너와 재시도 버튼이 보여요.
+> 배포 주소는 **운영자 Mac의 Ollama**로 답해요. 페이지는 GitHub Pages에서 받고, 질문 임베딩·답변·판정 요청은 브라우저가 Tailscale Funnel 주소(`https://macbookpro.tail5f680e.ts.net/v1`)로 보내요. 그 요청은 운영자 Mac의 Caddy 프록시가 키를 확인한 뒤 Ollama에 넘겨요. 그래서 질문은 Tailscale과 운영자 Mac을 거쳐요. 구성과 그림은 [docs/recommended-funnel-setup.md](docs/recommended-funnel-setup.md)에 있어요.
 
-1. Ollama를 설치하고 모델 두 개를 받아요: `ollama pull embeddinggemma`, `ollama pull gpt-oss:20b`(약 13GB, 메모리 16GB 이상 권장). Ollama 설정에서 Context length는 16k 이상으로 둬요.
-2. Ollama가 배포 주소를 허용하게 해요(아래 `OLLAMA_ORIGINS`). 설정한 뒤 Ollama 앱을 종료했다가 다시 열어요.
-3. 배포 주소를 열고 **API 서버 설정**을 확인해요.
-   - 주소: `http://localhost:11434/v1` (`/v1`까지)
-   - 키: 아무 값(`ollama`). Ollama는 키를 검사하지 않아요. 키는 브라우저에 저장하지 않아요.
-   - 답변·판정 모델: `gpt-oss:20b`, 임베딩 모델: `embeddinggemma`
-4. 상단에 "연결됨 · gpt-oss:20b · embeddinggemma · 조문 청크 105개"가 보이면 질문해요. 첫 답변은 모델을 메모리에 올리느라 20~30초 걸릴 수 있어요.
+### 방문자 (설치 없음)
 
-연결이 안 될 때:
+1. 배포 주소를 열어요. PC든 휴대폰이든 브라우저면 돼요.
+2. **API 서버 설정**의 키 칸에 **운영자에게 받은 키**를 넣고 **적용하고 연결 확인**을 눌러요. 주소와 모델은 이미 채워져 있어요.
+3. 상단에 "연결됨 · gpt-oss:20b · embeddinggemma · 조문 청크 105개"가 보이면 질문해요. 첫 답변은 모델을 메모리에 올리느라 20~30초 걸릴 수 있어요.
 
-- "API 서버에 연결하지 못했어요": Ollama가 실행 중인지, `OLLAMA_ORIGINS`에 `https://woochoi.github.io`가 들어 있는지 확인해요.
-- 404: 주소의 `/v1` 경로와 모델 이름을 확인해요. 모델이 없으면 배너에 `ollama pull` 안내가 나와요.
+- 키는 브라우저에 저장하지 않아서 **새로고침하면 다시 넣어야 해요.**
+- 예전에 다른 주소(예: `localhost`)를 저장했다면 설정의 **기본값으로** 버튼을 눌러요.
+- "인증 오류(401)": 키가 없거나 틀렸어요. 받은 키를 다시 넣어요.
+- "API 서버에 연결하지 못했어요": 운영자 Mac이 꺼졌거나 잠들었어요. 운영자에게 알려요.
+- 한 번에 한 사람의 답변만 만들어요. 다른 사람이 쓰는 중이면 늦게 시작해요.
 
-설치 없이 다른 사람에게 보여 주려면(내 Mac의 Ollama를 터널과 키 인증으로 여는 방식) [docs/remote-access-tunnel.md](docs/remote-access-tunnel.md)를 보세요. 방문자가 키만 입력하게 하는 추천 구성(Tailscale Funnel + Caddy)은 [docs/recommended-funnel-setup.md](docs/recommended-funnel-setup.md)에 연결 구성도와 함께 정리했어요.
+### 내 PC의 Ollama로 쓰기 (선택)
+
+운영자 Mac 대신 내 PC에서 돌리고 싶다면:
+
+1. Ollama를 설치하고 모델 두 개를 받아요: `ollama pull embeddinggemma`, `ollama pull gpt-oss:20b`(약 13GB, 메모리 16GB 이상 권장). Context length는 16k 이상으로 둬요.
+2. Ollama가 배포 주소를 허용하게 해요(아래 `OLLAMA_ORIGINS`). 설정한 뒤 Ollama 앱을 다시 열어요.
+3. **API 서버 설정**에서 주소를 `http://localhost:11434/v1`, 키를 아무 값(`ollama`)으로 바꿔요. 이때는 질문이 내 PC 밖으로 나가지 않아요.
+
+다른 공개 방법(Cloudflare Tunnel, Tailscale Serve, Vercel)과의 비교는 [docs/remote-access-tunnel.md](docs/remote-access-tunnel.md)에 있어요.
 
 ## 실행 (개발)
 

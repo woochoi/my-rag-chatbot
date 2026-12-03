@@ -69,6 +69,7 @@ describe("httpErrorMessage", () => {
   });
   test("401은 키 확인, 404는 경로·모델명 확인", () => {
     expect(httpErrorMessage(401)).toContain("키");
+    expect(httpErrorMessage(401)).toContain("API 서버 설정");
     expect(httpErrorMessage(404)).toContain("모델명");
   });
   test("network 안내는 OLLAMA_ORIGINS를 언급", () => {

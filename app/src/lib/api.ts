@@ -15,7 +15,7 @@ export function authHeaders(cfg: ApiConfig): Record<string, string> {
 /** status 0 = 네트워크 오류(서버 꺼짐 또는 CORS 차단). */
 export function httpErrorMessage(status: number): string {
   if (status === 0) return "서버에 연결하지 못했어요. Ollama가 실행 중인지, 배포 주소라면 OLLAMA_ORIGINS에 이 사이트가 들어 있는지 확인하세요.";
-  if (status === 401) return "인증 오류(401)예요. 인증 서버·프록시의 키를 확인하세요.";
+  if (status === 401) return "인증 오류(401)예요. 키가 없거나 틀렸어요. API 서버 설정의 키 칸에 운영자에게 받은 키를 넣으세요.";
   if (status === 404) return "찾을 수 없어요(404). 주소의 /v1 경로와 모델명을 확인하세요.";
   if (status === 429) return "요청이 너무 많아요(429). 잠시 후 다시 시도하세요.";
   if (status >= 500) return `서버 오류(${status})예요. 잠시 후 다시 시도하세요.`;

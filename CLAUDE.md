@@ -13,6 +13,7 @@
 | 문서와 질문 임베딩 | Ollama `embeddinggemma` (768차원). OpenAI 호환 `POST {baseUrl}/embeddings` |
 | 답변 생성(스트리밍)과 판정 | Ollama `gpt-oss:20b`. `POST {baseUrl}/chat/completions` |
 | API 주소와 키 | `http://localhost:11434/v1`, 키는 아무 값(`ollama`) |
+| 외부 공개 (배포 주소) | 이 Mac의 Ollama를 Tailscale Funnel(`https://macbookpro.tail5f680e.ts.net/v1`) → Caddy(127.0.0.1:8080, Bearer 토큰 검사) → Ollama로 공개해요. 배포 빌드의 기본 주소는 저장소 변수 `DEFAULT_BASE_URL` → `VITE_DEFAULT_BASE_URL`, 이때 키 칸은 비워 두고 방문자가 운영자에게 받은 키를 넣어요. 토큰은 `~/ollama-proxy/token`에만 둬요. 자세한 내용은 `docs/recommended-funnel-setup.md` |
 | Ollama 컨텍스트 길이 | 16k (16384) |
 
 - **Qwen 계열 모델은 쓰지 않아요.**

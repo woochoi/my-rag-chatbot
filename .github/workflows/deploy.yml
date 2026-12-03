@@ -40,6 +40,9 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+        env:
+          # 배포 기본 주소(Tailscale Funnel). 저장소 Variables의 DEFAULT_BASE_URL. 비밀 값이 아니에요. 비어 있으면 localhost 기본값
+          VITE_DEFAULT_BASE_URL: ${{ vars.DEFAULT_BASE_URL }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
