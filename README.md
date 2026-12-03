@@ -308,6 +308,12 @@ https://woochoi.github.io/my-rag-chatbot/ 에서 Mac의 로컬 Ollama(`OLLAMA_OR
 
 ![배포 주소에서 "내일 날씨 어때?"에 대한 실제 답변 화면](docs/images/deployed-answer-weather.png)
 
+**Tailscale Funnel 경유: 방문자가 키만 넣고 질문**
+
+위 세 화면은 같은 PC의 Ollama(`localhost`)로 찍었어요. 이 화면은 외부 공개 구성([docs/recommended-funnel-setup.md](docs/recommended-funnel-setup.md))을 적용한 뒤 배포 주소에서 키만 넣고 질문한 결과예요. 요청은 Tailscale Funnel → Caddy 키 검사 → 운영자 Mac의 Ollama로 갔어요. 유출 신고 질문은 법 제34조(`MC-050`)와 시행령 제40조(`MC-098`)를 함께 인용했고, 두 답변 모두 판정 95점, 코드 검사 통과예요.
+
+![배포 주소에서 키만 넣고 Tailscale Funnel을 거쳐 받은 실제 답변 화면](docs/images/deployed-funnel-answers.png)
+
 ### 동료 피드백
 
 피드백 대기. 동료에게 Q1~Q9 답변을 보여 주고 도움이 된 점과 아쉬운 점을 받아서, 자동 판정·루브릭과 같은 점과 다른 점을 여기에 적을 예정이에요.
