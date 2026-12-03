@@ -7,6 +7,107 @@
 - 모델: Ollama `embeddinggemma`(임베딩, 768차원) + `gpt-oss:20b`(답변·판정). 모두 로컬에서 돌아요.
 - 요구 사항과 범위는 [PRD.md](PRD.md), 구성 결정은 [CLAUDE.md](CLAUDE.md)에 있어요.
 
+## 구성
+
+### 실행 환경
+
+| 항목 | 내용 |
+|---|---|
+| 프런트엔드 | Vite + React 19 + TypeScript. 서버 코드 없이 브라우저에서 모두 돌아요(검색·프롬프트 조립·판정 파싱 포함) |
+| 호스팅 | GitHub Pages (`/my-rag-chatbot/`). 정적 파일(HTML·JS·`moducon-docs.json`)만 내려줘요 |
+| 모델 서버 | 방문자 PC의 Ollama (`http://localhost:11434/v1`, OpenAI 호환 API) |
+| 임베딩 모델 | `embeddinggemma` (768차원). 문서 접두어 `title: {section} \| text: `, 질문 접두어 `task: search result \| query: `, L2 정규화 |
+| 답변·판정 모델 | `gpt-oss:20b`, 컨텍스트 16k. 답변은 스트리밍, 판정은 `stream:false` + `json_object` |
+| 검색 자료 | `moducon-docs.json`: 항 단위 청크 105개와 각 벡터. `meta.embedModel`·`dim`이 설정과 다르면 검색을 막아요 |
+| 원본 자료 | study-class PostgreSQL (읽기 전용으로 내보내기만 해요. RAG용 DB는 따로 없어요) |
+| 개발 머신 | Apple M5 Pro, 메모리 24GB, Node 24 |
+| 배포 | GitHub Actions: `npm test` → `npm run build` → Pages 배포 |
+
+### 전체 구성도
+
+페이지는 GitHub Pages에서 받지만, 모델 요청은 브라우저가 **같은 PC의 Ollama**로 직접 보내요. 그래서 질문과 답변은 외부 서버를 거치지 않고, Pages 출처를 허용하도록 `OLLAMA_ORIGINS`를 설정해야 해요.
+
+```mermaid
+flowchart TB
+  subgraph GH["GitHub"]
+    direction LR
+    repo["저장소<br/>woochoi/my-rag-chatbot"]
+    ci["GitHub Actions<br/>test → build"]
+    pages["GitHub Pages<br/>index.html · JS<br/>moducon-docs.json"]
+    repo -->|push| ci -->|deploy| pages
+  end
+
+  subgraph PC["방문자 PC"]
+    direction LR
+    subgraph BR["브라우저 (React 앱)"]
+      ui["ChatView<br/>질문 · 스트리밍 답변<br/>출처 칩 · 판정 배지"]
+      search["하이브리드 검색<br/>벡터 상위 10 + BM25 최대 5"]
+      prompt["프롬프트 조립<br/>[ID | section] 본문, KST 시각"]
+      judge["판정 파싱 · 코드 검사<br/>인용 ID · 법/시행령 조문"]
+      ui --> search --> prompt
+      ui --> judge
+    end
+    subgraph OL["Ollama :11434"]
+      emb["embeddinggemma<br/>/v1/embeddings"]
+      chat["gpt-oss:20b<br/>/v1/chat/completions"]
+    end
+  end
+
+  pages -->|"① 페이지 · 청크와 벡터 다운로드"| BR
+  ui -->|"② 질문 임베딩"| emb
+  prompt -->|"③ 답변 생성 (SSE 스트리밍)"| chat
+  judge -->|"④ 판정 (JSON)"| chat
+```
+
+### 질문 하나가 처리되는 순서
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as 사용자
+  participant A as 브라우저 앱
+  participant E as Ollama<br/>embeddinggemma
+  participant G as Ollama<br/>gpt-oss:20b
+
+  U->>A: 질문 입력
+  A->>E: POST /v1/embeddings ("task: search result | query: 질문")
+  E-->>A: 768차원 벡터 (L2 정규화)
+  A->>A: 하이브리드 검색 (코사인 상위 10 + BM25 최대 5)
+  alt 1위 코사인 < 0.35
+    A->>U: 근거 약함 경고
+  end
+  A->>G: POST /v1/chat/completions (stream:true, 검색 청크 + 시스템 프롬프트)
+  G-->>A: delta.content 조각 (delta.reasoning은 무시)
+  A->>U: 답변을 실시간 표시 ([ID] 인용 배지)
+  G-->>A: [DONE]
+  A->>A: 코드 검사 (검색에 없는 ID, 근거 없는 조문)
+  A->>U: 인용한 청크만 출처 칩으로 표시
+  A->>G: POST /v1/chat/completions (stream:false, json_object, temperature 0)
+  G-->>A: 판정 JSON 여섯 필드
+  A->>U: 판정 배지 (점수 · refusal · 상세)
+```
+
+판정이 실패해도 답변은 그대로 남아요. 중지 버튼을 누르거나 스트림이 끊기면 받은 부분까지 보여 주고 판정은 하지 않아요.
+
+### 자료 준비와 배포
+
+검색 자료는 미리 만들어 저장소에 넣어요. 앱은 실행할 때 문서를 임베딩하지 않고, 질문만 임베딩해요.
+
+```mermaid
+flowchart TB
+  db[("study-class PostgreSQL<br/>읽기 전용")]
+  exp["scripts/export-chunks.ts<br/>법 15개 + 시행령 19개<br/>항 단위로 나누기"]
+  chunks["public/chunks.json<br/>청크 105개<br/>id · section · text · url"]
+  embed["scripts/embed-docs.ts<br/>Ollama embeddinggemma"]
+  docs["public/moducon-docs.json<br/>청크 + 768차원 벡터 + meta"]
+  build["GitHub Actions<br/>npm test → npm run build"]
+  pages["GitHub Pages"]
+
+  db --> exp --> chunks --> embed --> docs -->|git push| build --> pages
+```
+
+API 키·`DATABASE_URL` 같은 비밀 값은 번들·저장소에 들어가지 않아요. 앱 설정(주소·모델 이름)만 브라우저 `localStorage`에 저장하고, 키는 저장하지 않아요.
+
 ## 배포한 앱 쓰기
 
 배포 주소: **https://woochoi.github.io/my-rag-chatbot/**
